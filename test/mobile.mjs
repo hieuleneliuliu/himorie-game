@@ -1,0 +1,30 @@
+import { chromium, devices } from 'playwright-core';
+import { enterCase } from './helpers.mjs';
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+const sleep = ms => page.waitForTimeout(ms);
+const shot = async n => { await sleep(350); await page.screenshot({ path: `/tmp/shots/m-${n}.png` }); };
+await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await page.evaluate(() => localStorage.clear());
+await page.reload({ waitUntil: 'networkidle' });
+await shot('01-landing');
+await page.getByRole('button', { name: /Bắt đầu điều tra/i }).first().click(); await enterCase(page); await sleep(600);
+await shot('02-overview');
+{
+  const { collectVisibleHotspots } = await import('./helpers.mjs');
+  await page.locator('button.tab', { hasText: 'Hiện trường' }).first().click(); await sleep(300);
+  await collectVisibleHotspots(page, { limit: 6 });
+}
+await shot('03-scene');
+await page.locator('button.tab', { hasText: 'Bảng ghim' }).first().click(); await sleep(500);
+await shot('04-board');
+await page.locator('button.tab', { hasText: 'Nhân vật' }).first().click(); await sleep(300);
+await shot('05-people');
+await page.locator('button', { hasText: 'Thẩm vấn' }).first().click(); await sleep(500);
+await shot('06-interrogation');
+await page.getByRole('button', { name: /Đưa vật chứng/i }).first().click(); await sleep(400);
+await shot('07-present');
+console.log('ERRORS', errs.length ? errs : 'none');
+await browser.close();

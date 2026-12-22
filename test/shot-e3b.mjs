@@ -1,0 +1,33 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+const audioLoaded = [];
+p.on('response', r => { if (r.url().includes('/audio/')) audioLoaded.push(`${r.status()} ${r.url().split('/audio/')[1]}`); });
+await p.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await p.evaluate(() => localStorage.clear());
+await p.reload({ waitUntil: 'networkidle' });
+await p.waitForTimeout(500);
+await p.getByRole('button', { name: /Bắt đầu điều tra/i }).first().click();
+await p.waitForTimeout(400);
+await p.locator('[data-open-case]').first().click({ force: true });
+await p.waitForTimeout(700);
+// bật âm thanh (thao tác người chơi)
+await p.getByRole('button', { name: 'Âm thanh' }).click();
+await p.waitForTimeout(900);
+await p.locator('button.tab', { hasText: 'Hiện trường' }).first().click();
+await p.waitForTimeout(1200);
+const spot = p.locator('[data-hotspot]').nth(2);
+await spot.click({ force: true });
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'test/shots/phase-e3-after/scene-hotspot-selected.png' });
+const collectBtn = p.locator('[data-collect]');
+console.log('collect button:', await collectBtn.count());
+if (await collectBtn.count()) { await collectBtn.first().click({ force: true }); await p.waitForTimeout(800); }
+await p.screenshot({ path: 'test/shots/phase-e3-after/scene-collected.png' });
+const clues = await p.evaluate(() => JSON.parse(localStorage.getItem('himorie.hoso.v1')).cases['ho-so-001'].clues.length);
+console.log('clues in save:', clues);
+console.log('audio requests:', audioLoaded);
+console.log('errors', errs.length ? errs.slice(0,3) : 'none');
+await b.close();

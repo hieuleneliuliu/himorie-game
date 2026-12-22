@@ -1,0 +1,19 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '0.0.0.0',
+    // Cho phép chạy sau proxy/preview của môi trường sandbox
+    allowedHosts: ['.e2b.app', '.arena.ai', 'localhost', '.localhost'],
+  },
+  preview: {
+    host: '0.0.0.0',
+    allowedHosts: ['.e2b.app', '.arena.ai', 'localhost', '.localhost'],
+  },
+  build: {
+    chunkSizeWarningLimit: 900,
+  },
+})

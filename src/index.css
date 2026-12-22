@@ -1,0 +1,291 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --grain-opacity: 0.05;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink text-bone font-sans antialiased;
+    background-color: #08080a;
+    background-image:
+      radial-gradient(1100px 620px at 50% -12%, rgba(183, 155, 108, 0.07), transparent 72%),
+      radial-gradient(900px 520px at 88% 112%, rgba(94, 26, 36, 0.12), transparent 70%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+  }
+
+  /* Tiêu đề serif có cá tính: tương phản cao, siết chữ */
+  h1, h2, h3, h4 {
+    @apply font-serif text-ivory;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(94, 26, 36, 0.55);
+    color: #f5f0e4;
+  }
+
+  /* Scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3e4a transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb { background: #3a3e4a; border-radius: 99px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid rgba(176, 141, 87, 0.7);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .grain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     HỆ THỐNG CHỮ E2 — bốn vai trò, không hơn
+       display  Playfair Display : tên game, tên vụ án, chương
+       serif    Literata         : nội dung hồ sơ, lời khai, trích dẫn
+       sans     Be Vietnam Pro   : UI, hội thoại, nhãn điều khiển
+       mono     IBM Plex Mono    : mã vật chứng, thời gian, số hiệu
+     ══════════════════════════════════════════════════════════════════ */
+  .t-display {
+    @apply text-ivory;
+    font-family: 'Playfair Display', Literata, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+  }
+  .t-title {
+    @apply font-serif text-ivory;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.22;
+  }
+  .t-lead {
+    @apply font-serif text-bone/85;
+    font-size: 16.5px;
+    line-height: 1.72;
+    letter-spacing: 0.002em;
+  }
+  .t-body {
+    @apply font-sans text-bone/80;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .t-doc {
+    @apply font-serif text-soot;
+    font-size: 15.5px;
+    line-height: 1.82;
+    letter-spacing: 0.001em;
+  }
+  .t-quote {
+    @apply font-serif italic;
+    font-size: 15.5px;
+    line-height: 1.78;
+  }
+  .t-caption {
+    @apply font-sans text-ash;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .t-meta {
+    @apply font-mono text-ash;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  /* ── Bề mặt: mỗi loại nội dung một chất liệu ─────────────────────── */
+  /* Bàn làm việc tối (mặc định của khung) */
+  .surface-desk {
+    background:
+      radial-gradient(90% 60% at 18% 0%, rgba(183, 155, 108, 0.05), transparent 60%),
+      linear-gradient(180deg, #0d0f12 0%, #08090b 100%);
+  }
+  /* Ngăn hồ sơ kim loại tối */
+  .surface-panel {
+    @apply border border-steel/35;
+    background: linear-gradient(180deg, rgba(34, 38, 44, 0.72) 0%, rgba(16, 18, 22, 0.86) 100%);
+    box-shadow: inset 0 1px 0 rgba(245, 240, 228, 0.04);
+  }
+  /* Tờ giấy cũ: tài liệu, biên bản, lời khai */
+  .surface-paper {
+    @apply relative text-soot;
+    background-color: #e6dcc6;
+    background-image:
+      radial-gradient(80% 60% at 12% 0%, rgba(255, 250, 236, 0.5), transparent 60%),
+      radial-gradient(60% 50% at 92% 100%, rgba(120, 96, 62, 0.16), transparent 62%),
+      repeating-linear-gradient(90deg, rgba(96, 76, 48, 0.035) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 70px rgba(110, 88, 56, 0.22), 0 22px 44px -28px #000;
+  }
+  /* Thẻ vật chứng: bìa cứng nhỏ, viền mảnh, không bo tròn */
+  .surface-card {
+    @apply border border-steel/45;
+    background: linear-gradient(180deg, rgba(28, 31, 37, 0.95), rgba(17, 19, 23, 0.95));
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .surface-card:hover {
+    border-color: rgba(183, 155, 108, 0.45);
+  }
+  /* Khung ảnh hiện trường */
+  .surface-frame {
+    @apply border border-steel/60 p-1.5;
+    background: #0b0c0f;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), 0 10px 24px -18px #000;
+  }
+  /* Nhãn dán / giấy ghi chú */
+  .surface-note {
+    @apply text-soot;
+    background: #d9cdae;
+    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.8);
+  }
+
+  .panel {
+    @apply relative border border-steel/40 bg-coal/80;
+  }
+
+  .panel-paper {
+    @apply relative rounded-sm border border-brass/25 text-soot;
+    background:
+      linear-gradient(180deg, #eee7d7 0%, #e4dbc8 100%);
+    box-shadow: inset 0 0 60px rgba(120, 100, 70, 0.18), 0 18px 40px -24px #000;
+  }
+
+  .label {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-ash;
+  }
+
+  .rule {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-steel/60 to-transparent;
+  }
+
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-sm border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-ember/60 bg-ember/15 text-ivory hover:border-ember hover:bg-ember/25;
+  }
+  .btn-ghost {
+    @apply border-steel/60 bg-transparent text-bone hover:border-brass/70 hover:text-ivory;
+  }
+  .btn-solid {
+    @apply border-blood bg-blood text-ivory hover:bg-ember hover:border-ember;
+  }
+  /* Nút dùng trên giấy: mực đậm trên nền sáng */
+  .btn-ink {
+    @apply border-soot/45 bg-transparent font-mono text-[10px] uppercase tracking-[0.16em] text-soot/80 transition-colors hover:border-soot hover:bg-soot/10;
+  }
+  .btn-ink-solid {
+    @apply border-blood bg-blood font-mono text-[10px] uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-ember;
+  }
+
+  /* Điều hướng không gian làm việc: mỗi mục như một ngăn kéo hồ sơ */
+  .tab {
+    @apply relative flex items-center gap-3 border-l-2 border-transparent px-3 py-2.5 text-left font-mono text-[10.5px] uppercase tracking-[0.16em] text-ash transition-colors duration-200 hover:border-steel hover:bg-soot/60 hover:text-bone;
+  }
+  .tab-active {
+    @apply border-ember bg-soot/70 text-ivory;
+  }
+  .tab-active::after {
+    content: '';
+    @apply absolute right-2 top-1/2 h-1 w-1 -translate-y-1/2 rotate-45 bg-ember;
+  }
+
+  /* Khối giấy: hồ sơ, tài liệu, thẻ vật chứng */
+  .plate {
+    @apply relative border border-steel/40 bg-coal/70;
+    box-shadow: inset 0 1px 0 rgba(245, 240, 228, 0.03);
+  }
+  .plate-lift {
+    @apply plate transition-colors duration-200 hover:border-brass/45;
+  }
+  .kicker {
+    @apply font-mono text-[9.5px] uppercase tracking-[0.24em] text-brass/80;
+  }
+  .doc-serif {
+    @apply font-serif text-[15px] leading-[1.75] text-bone/85;
+  }
+
+  .stamp {
+    @apply inline-flex -rotate-2 items-center gap-1.5 rounded-sm border-2 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.2em];
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+  }
+
+  .hud-line {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em] text-ash;
+  }
+
+  .paper-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 23px,
+      rgba(60, 50, 35, 0.12) 23px,
+      rgba(60, 50, 35, 0.12) 24px
+    );
+  }
+}
+
+@layer components {
+  /* Vignette điện ảnh: tối bốn góc, giữ tâm sáng */
+  .vignette::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 55;
+    background: radial-gradient(120% 90% at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  }
+
+  /* Mưa rất nhẹ, chỉ bật ở những màn hình khí quyển */
+  .rain {
+    background-image:
+      repeating-linear-gradient(103deg, rgba(214, 206, 188, 0.055) 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(99deg, rgba(214, 206, 188, 0.035) 0 1px, transparent 1px 41px);
+    background-size: 180px 620px, 240px 540px;
+    animation: rainShift 14s linear infinite;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-steel/40;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
